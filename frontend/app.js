@@ -26,19 +26,30 @@ async function loadHealth() {
       `${health.call_count} calls · ${health.ogg_count} OGG · ${health.mp3_count} MP3`;
     byId("callCount").textContent = health.call_count;
     byId("oggCount").textContent = health.ogg_count;
+    byId("callBadge").textContent = health.call_count;
+    byId("sidebarHealth").textContent =
+      `${health.call_count} calls available`;
   } catch (error) {
-    byId("health").textContent = "Data unavailable";
+    byId("sidebarHealth").textContent = "Data unavailable";
   }
 }
 
 async function loadCalls() {
   const calls = await getJson("/api/calls");
   state.calls = calls;
+  renderCalls();
+}
+
+function renderCalls() {
+  const query = byId("callSearch").value.trim().toLowerCase();
+  const calls = state.calls.filter((call) =>
+    call.call_id.toLowerCase().includes(query)
+  );
   const list = byId("callList");
   list.replaceChildren();
 
   if (!calls.length) {
-    list.textContent = "No call artifacts found.";
+    list.innerHTML = '<div class="empty-state">No matching calls found.</div>';
     return;
   }
 
@@ -49,9 +60,9 @@ async function loadCalls() {
     button.dataset.callId = call.call_id;
     button.innerHTML = `
       <strong>${escapeHtml(call.call_id)}</strong>
-      <small>${call.recorded_at || "Timestamp unavailable"}</small>
-      <small>${call.duration_seconds ? `${call.duration_seconds.toFixed(1)} seconds` : "Duration unavailable"}</small>
-      <span>${call.audio_files.join(", ") || "No recognized audio"}</span>
+      <small>${formatDate(call.recorded_at)}</small>
+      <small>${formatDuration(call.duration_seconds)}</small>
+      <span>${call.transcript_exists ? "Transcript available" : "Transcript missing"}</span>
     `;
     button.addEventListener("click", () => selectCall(call.call_id));
     list.appendChild(button);
@@ -59,7 +70,24 @@ async function loadCalls() {
 
   if (!state.selectedCallId) {
     selectCall(calls[0].call_id);
+  } else if (!calls.some((call) => call.call_id === state.selectedCallId)) {
+    selectCall(calls[0].call_id);
   }
+}
+
+function formatDate(value) {
+  if (!value) return "Timestamp unavailable";
+  return new Intl.DateTimeFormat(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(value));
+}
+
+function formatDuration(seconds) {
+  if (!seconds) return "Duration unavailable";
+  const minutes = Math.floor(seconds / 60);
+  const remainder = Math.round(seconds % 60);
+  return `${minutes}:${String(remainder).padStart(2, "0")} min`;
 }
 
 async function selectCall(callId) {
@@ -72,13 +100,18 @@ async function selectCall(callId) {
   const call = state.calls.find((item) => item.call_id === callId);
   byId("transcriptStatus").textContent =
     call?.transcript_exists ? "Transcript available" : "Transcript missing";
+  byId("transcriptStatus").classList.toggle(
+    "available",
+    Boolean(call?.transcript_exists)
+  );
 
   const result = await getJson(`/api/calls/${encodeURIComponent(callId)}/transcript`);
   const box = byId("transcript");
   box.replaceChildren();
 
   if (!result.text) {
-    box.textContent = "No transcript text is available for this call.";
+    box.innerHTML =
+      '<div class="empty-state">No transcript text is available for this call.</div>';
     return;
   }
 
@@ -106,19 +139,24 @@ async function loadReports() {
     return;
   }
 
-  const heading = document.createElement("h3");
-  heading.textContent = `Score ${latest.overall_score ?? "--"} / 10`;
+  const score = document.createElement("div");
+  score.className = "score-card";
+  score.innerHTML = `<span>Overall score</span><strong>${latest.overall_score ?? "--"} / 10</strong>`;
+
   const summary = document.createElement("p");
+  summary.className = "report-summary";
   summary.textContent = latest.summary;
 
+  const heading = document.createElement("h3");
+  heading.textContent = "Candidate findings";
   const list = document.createElement("ul");
   (latest.bugs || []).forEach((bug) => {
     const item = document.createElement("li");
-    item.textContent = `${bug.severity}: ${bug.description}`;
+    item.innerHTML = `<strong>${escapeHtml(bug.severity)}</strong>${escapeHtml(bug.description)}`;
     list.appendChild(item);
   });
 
-  box.append(heading, summary, list);
+  box.append(score, summary, heading, list);
 }
 
 async function refresh() {
@@ -126,4 +164,5 @@ async function refresh() {
 }
 
 byId("refreshCalls").addEventListener("click", refresh);
+byId("callSearch").addEventListener("input", renderCalls);
 refresh();

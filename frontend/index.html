@@ -3,61 +3,131 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Call Review Workspace</title>
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Patient Call Review</title>
     <link rel="stylesheet" href="/assets/styles.css">
   </head>
   <body>
-    <main class="workspace">
-      <header class="topbar">
-        <div>
-          <p class="eyebrow">QA evidence</p>
-          <h1>Patient call review</h1>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="/" aria-label="Patient call review home">
+          <span class="brand-mark">P</span>
+          <span>
+            <strong>Patient QA</strong>
+            <small>Call review workspace</small>
+          </span>
+        </a>
+
+        <nav aria-label="Primary navigation">
+          <a class="nav-item active" href="#overview">
+            <span aria-hidden="true">⌂</span> Overview
+          </a>
+          <a class="nav-item" href="#calls">
+            <span aria-hidden="true">◉</span> Calls
+          </a>
+          <a class="nav-item" href="#evaluation">
+            <span aria-hidden="true">◇</span> Evaluation
+          </a>
+        </nav>
+
+        <div class="sidebar-note">
+          <span class="status-dot"></span>
+          <div>
+            <strong>Local dataset</strong>
+            <small id="sidebarHealth">Checking artifacts…</small>
+          </div>
         </div>
-        <div class="health" id="health">Checking data</div>
-      </header>
+      </aside>
 
-      <section class="summary-grid" aria-label="Call summary">
-        <article>
-          <span>Calls</span>
-          <strong id="callCount">0</strong>
-        </article>
-        <article>
-          <span>OGG recordings</span>
-          <strong id="oggCount">0</strong>
-        </article>
-        <article>
-          <span>Evaluation reports</span>
-          <strong id="reportCount">0</strong>
-        </article>
-      </section>
+      <main class="main-content" id="overview">
+        <header class="page-header">
+          <div>
+            <p class="eyebrow">Call quality review</p>
+            <h1>Review patient conversations</h1>
+            <p class="header-copy">Inspect recordings, transcripts, and evaluation evidence in one place.</p>
+          </div>
+          <button class="refresh-button" id="refreshCalls" type="button">
+            <span aria-hidden="true">↻</span> Refresh data
+          </button>
+        </header>
 
-      <section class="review-grid">
-        <aside class="panel call-panel">
-          <div class="panel-heading">
-            <h2>Recorded calls</h2>
-            <button id="refreshCalls" type="button">Refresh</button>
-          </div>
-          <div id="callList" class="call-list"></div>
-        </aside>
-
-        <section class="panel transcript-panel">
-          <div class="panel-heading">
-            <h2 id="selectedCallTitle">Transcript</h2>
-            <span id="transcriptStatus"></span>
-          </div>
-          <div id="transcript" class="transcript" aria-live="polite">
-            Select a call to review its transcript.
-          </div>
+        <section class="metric-grid" aria-label="Dataset summary">
+          <article class="metric-card">
+            <div class="metric-icon violet" aria-hidden="true">◉</div>
+            <div>
+              <span>Total calls</span>
+              <strong id="callCount">—</strong>
+            </div>
+            <small>Recorded sessions</small>
+          </article>
+          <article class="metric-card">
+            <div class="metric-icon teal" aria-hidden="true">♪</div>
+            <div>
+              <span>OGG recordings</span>
+              <strong id="oggCount">—</strong>
+            </div>
+            <small>Ready for review</small>
+          </article>
+          <article class="metric-card">
+            <div class="metric-icon amber" aria-hidden="true">◇</div>
+            <div>
+              <span>Evaluations</span>
+              <strong id="reportCount">—</strong>
+            </div>
+            <small>Automated reports</small>
+          </article>
         </section>
 
-        <aside class="panel report-panel">
-          <div class="panel-heading">
-            <h2>Latest evaluation</h2>
-          </div>
-          <div id="latestReport" class="report"></div>
-        </aside>
-      </section>
-    </main>
+        <section class="workspace-grid" id="calls">
+          <section class="panel call-panel">
+            <div class="panel-header">
+              <div>
+                <p class="panel-kicker">Dataset</p>
+                <h2>Recorded calls</h2>
+              </div>
+              <span class="count-badge" id="callBadge">0</span>
+            </div>
+            <label class="search-box">
+              <span aria-hidden="true">⌕</span>
+              <span class="sr-only">Filter calls</span>
+              <input id="callSearch" type="search" placeholder="Search call ID">
+            </label>
+            <div class="call-list" id="callList">
+              <div class="empty-state">Loading call artifacts…</div>
+            </div>
+          </section>
+
+          <section class="panel transcript-panel">
+            <div class="panel-header transcript-header">
+              <div>
+                <p class="panel-kicker">Conversation</p>
+                <h2 id="selectedCallTitle">Select a call</h2>
+              </div>
+              <span class="status-pill" id="transcriptStatus">Waiting</span>
+            </div>
+            <div class="transcript" id="transcript" aria-live="polite">
+              <div class="empty-state large">
+                <span aria-hidden="true">“</span>
+                <strong>No call selected</strong>
+                <p>Choose a call from the list to view its transcript.</p>
+              </div>
+            </div>
+          </section>
+
+          <aside class="panel report-panel" id="evaluation">
+            <div class="panel-header">
+              <div>
+                <p class="panel-kicker">Latest analysis</p>
+                <h2>Evaluation</h2>
+              </div>
+            </div>
+            <div class="report" id="latestReport">
+              <div class="empty-state">Loading evaluation…</div>
+            </div>
+          </aside>
+        </section>
+      </main>
+    </div>
     <script src="/assets/app.js"></script>
   </body>
 </html>
