@@ -1,6 +1,6 @@
 # Issues and debugging log
 
-Record significant problems as they happen, especially during the first end-to-end call. Keep entries factual and chronological; do not record secrets, API keys, or patient-identifying information. This log preserves the prompt, diagnosis, fix, diff review, and retest evidence needed for the iterative debugging recording.
+Record significant problems as they happen, especially during the first end-to-end call. Keep entries factual and chronological; do not record secrets, API keys, or patient-identifying information. This log preserves the prompt, diagnosis, fix, diff review, and retest evidence.
 
 ## Confirmed finding template
 
