@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Call Review Workspace</title>
+    <link rel="stylesheet" href="/assets/styles.css">
+  </head>
+  <body>
+    <main class="workspace">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">QA evidence</p>
+          <h1>Patient call review</h1>
+        </div>
+        <div class="health" id="health">Checking data</div>
+      </header>
+
+      <section class="summary-grid" aria-label="Call summary">
+        <article>
+          <span>Calls</span>
+          <strong id="callCount">0</strong>
+        </article>
+        <article>
+          <span>OGG recordings</span>
+          <strong id="oggCount">0</strong>
+        </article>
+        <article>
+          <span>Evaluation reports</span>
+          <strong id="reportCount">0</strong>
+        </article>
+      </section>
+
+      <section class="review-grid">
+        <aside class="panel call-panel">
+          <div class="panel-heading">
+            <h2>Recorded calls</h2>
+            <button id="refreshCalls" type="button">Refresh</button>
+          </div>
+          <div id="callList" class="call-list"></div>
+        </aside>
+
+        <section class="panel transcript-panel">
+          <div class="panel-heading">
+            <h2 id="selectedCallTitle">Transcript</h2>
+            <span id="transcriptStatus"></span>
+          </div>
+          <div id="transcript" class="transcript" aria-live="polite">
+            Select a call to review its transcript.
+          </div>
+        </section>
+
+        <aside class="panel report-panel">
+          <div class="panel-heading">
+            <h2>Latest evaluation</h2>
+          </div>
+          <div id="latestReport" class="report"></div>
+        </aside>
+      </section>
+    </main>
+    <script src="/assets/app.js"></script>
+  </body>
+</html>
