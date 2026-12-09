@@ -1,16 +1,14 @@
 # Architecture
 
-The primary deliverable is an evidence review workspace around the collected call dataset. A FastAPI data layer inventories call recordings, transcripts, scenarios, and evaluation reports; a lightweight browser UI makes those artifacts easier to inspect. This avoids modifying or replaying any previously collected call.
+The system uses LiveKit Agents in pipeline mode: audio flows through separate Deepgram STT, OpenAI LLM, and Cartesia TTS components. A scenario supplies the patient persona, goal, known facts, behavior, and stop conditions. Silero VAD and LiveKit turn detection decide when to finalize a turn and allow barge-in. The resulting patient speech is sent back through LiveKit, while the call is recorded and paired with a timestamped, speaker-labeled transcript.
 
-The optional caller is a LiveKit Agents pipeline: microphone/SIP audio streams through Deepgram STT, OpenAI generates the next short patient utterance from a scenario, and Cartesia streams synthesized speech through LiveKit. Silero VAD and LiveKit turn detection handle endpointing and barge-in.
-
-The existing call data is retained as source evidence. New telephony setup is optional: a normalized, hardcoded allowlist prevents any number except `+18054398008` from reaching the dial path. Automated report findings are candidates only, and a human must verify each candidate against audio before it enters the bug report.
+The caller connects to the phone network through LiveKit telephony. A LiveKit SIP outbound trunk may use a third-party SIP provider, or LiveKit Phone Numbers may be used instead. The application performs E.164 normalization and checks the hardcoded allowlist before any dial attempt, so only `+18054398008` can be contacted. The caller number is configured once and reused for every call. Streaming STT, streaming TTS, a fast LLM, short patient responses, and conservative endpointing keep latency low while preserving natural pacing. The FastAPI review workspace inventories existing recordings, transcripts, scenarios, and evaluation reports; automated analysis produces candidates only, and a reviewer must verify every candidate against the audio before it enters the bug report.
 
 | Choice | Why | Tradeoff / alternative |
 |---|---|---|
-| Deepgram STT | Streaming transcription has low latency and handles conversational audio well. | Nova or Flux alternatives can be changed if noise or finalization results regress. |
-| OpenAI LLM | Fast low-cost chat generation keeps the patient coherent and goal-directed. | A larger model may improve reasoning but adds cost and latency. |
-| Cartesia TTS | Streaming synthesis gives natural pacing and low first-byte latency. | Another TTS may offer lower cost or a different voice, but less consistent latency. |
-| Silero VAD + turn detector | Conservative endpointing avoids cutting patients off; barge-in remains available for interruption scenarios. | Aggressive endpointing may speed turns but risks clipping hesitant speech. |
-| LiveKit SIP + Twilio | LiveKit provides the realtime room and agent transport while Twilio supplies the PSTN trunk. | Direct LiveKit Phone Numbers are simpler, but Twilio was selected for the existing SIP workflow and caller-ID control. |
-| Local timestamped transcripts | Simple, reviewable evidence that ties findings to call artifacts. | LiveKit Egress can be substituted for server-side mixed audio when needed. |
+| Deepgram STT | Streaming transcription supports low-latency conversational turn-taking. | Another STT provider may reduce cost or improve a specific accent, but requires a new plugin and validation. |
+| OpenAI LLM | A fast chat model keeps patient replies short, coherent, and goal-directed. | A larger model can improve reasoning but adds latency and cost. |
+| Cartesia TTS | Streaming synthesis provides natural pacing and low first-byte latency. | Another TTS may lower cost or offer a preferred voice, with a possible latency tradeoff. |
+| Silero VAD + LiveKit turn detection | Conservative endpointing reduces clipping while retaining barge-in for interruption tests. | More aggressive endpointing may reduce pauses but risks cutting off hesitant speech. |
+| LiveKit telephony | LiveKit provides the realtime room, SIP participant, media transport, and agent dispatch. | A third-party SIP provider or LiveKit Phone Numbers can supply the PSTN route; provider choice does not change the pipeline model. |
+| Local call artifacts | OGG/MP3 audio and timestamped transcripts provide reviewable evidence tied to each scenario. | LiveKit Egress can produce server-side mixed audio, but local artifacts remain simpler for this project. |

@@ -9,8 +9,9 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# Call evidence can contain personal and health information.
-data/
+# Call evidence is required in the private submission repository.
+# Keep the repository private and never publish these artifacts publicly.
+data/**/*.tmp
 
 # Local tooling and generated artifacts.
 .coverage

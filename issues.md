@@ -1,6 +1,6 @@
 # Issues and debugging log
 
-Record significant problems as they happen, especially during the first end-to-end call. Keep entries factual and chronological; do not record secrets, API keys, or patient-identifying information. This log can help preserve the debugging process for Loom 2.
+Record significant problems as they happen, especially during the first end-to-end call. Keep entries factual and chronological; do not record secrets, API keys, or patient-identifying information. This log preserves the prompt, diagnosis, fix, diff review, and retest evidence needed for the iterative debugging recording.
 
 ## Confirmed finding template
 
@@ -26,4 +26,4 @@ Record significant problems as they happen, especially during the first end-to-e
 
 ## Log
 
-No Phase 2 issues recorded yet.
+No confirmed issues recorded yet.
