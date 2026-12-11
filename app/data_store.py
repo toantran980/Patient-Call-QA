@@ -88,20 +88,35 @@ class CallDataStore:
         return ""
 
     def report(self, filename: str | None = None) -> dict:
-        if filename:
-            path = self.reports_dir / filename
-        else:
-            path = self.reports_dir / "latest.json"
-        if not path.exists():
+        # Only serve JSON files directly inside reports_dir. This method is
+        # also called with a request parameter, so never trust it as a path.
+        name = filename or "latest.json"
+        if Path(name).name != name or not name.endswith(".json"):
             return {}
-        return json.loads(path.read_text(encoding="utf-8"))
+        path = self.reports_dir / name
+        try:
+            path.resolve().relative_to(self.reports_dir.resolve())
+        except ValueError:
+            return {}
+        if not path.is_file():
+            return {}
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return {}
+        return payload if isinstance(payload, dict) else {}
 
     def reports(self) -> list[dict]:
         results = []
         if not self.reports_dir.exists():
             return results
         for path in sorted(self.reports_dir.glob("evaluation_*.json"), reverse=True):
-            report = json.loads(path.read_text(encoding="utf-8"))
+            try:
+                report = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            if not isinstance(report, dict):
+                continue
             results.append(
                 {
                     "filename": path.name,

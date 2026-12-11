@@ -1,6 +1,7 @@
 const state = {
   calls: [],
   selectedCallId: null,
+  transcriptRequest: 0,
 };
 
 const byId = (id) => document.getElementById(id);
@@ -50,6 +51,15 @@ function renderCalls() {
 
   if (!calls.length) {
     list.innerHTML = '<div class="empty-state">No matching calls found.</div>';
+    if (state.selectedCallId) {
+      state.selectedCallId = null;
+      state.transcriptRequest += 1;
+      byId("selectedCallTitle").textContent = "Select a call";
+      byId("transcriptStatus").textContent = "Waiting";
+      byId("transcriptStatus").classList.remove("available");
+      byId("transcript").innerHTML =
+        '<div class="empty-state large"><strong>No call selected</strong><p>Choose a call from the list to view its transcript.</p></div>';
+    }
     return;
   }
 
@@ -77,20 +87,24 @@ function renderCalls() {
 
 function formatDate(value) {
   if (!value) return "Timestamp unavailable";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Timestamp unavailable";
   return new Intl.DateTimeFormat(undefined, {
     dateStyle: "medium",
     timeStyle: "short",
-  }).format(new Date(value));
+  }).format(date);
 }
 
 function formatDuration(seconds) {
-  if (!seconds) return "Duration unavailable";
-  const minutes = Math.floor(seconds / 60);
-  const remainder = Math.round(seconds % 60);
+  if (!Number.isFinite(seconds) || seconds < 0) return "Duration unavailable";
+  const totalSeconds = Math.round(seconds);
+  const minutes = Math.floor(totalSeconds / 60);
+  const remainder = totalSeconds % 60;
   return `${minutes}:${String(remainder).padStart(2, "0")} min`;
 }
 
 async function selectCall(callId) {
+  const requestId = ++state.transcriptRequest;
   state.selectedCallId = callId;
   document.querySelectorAll(".call-button").forEach((button) => {
     button.classList.toggle("selected", button.dataset.callId === callId);
@@ -105,25 +119,33 @@ async function selectCall(callId) {
     Boolean(call?.transcript_exists)
   );
 
-  const result = await getJson(`/api/calls/${encodeURIComponent(callId)}/transcript`);
   const box = byId("transcript");
-  box.replaceChildren();
+  box.textContent = "Loading transcript…";
 
-  if (!result.text) {
-    box.innerHTML =
-      '<div class="empty-state">No transcript text is available for this call.</div>';
-    return;
+  try {
+    const result = await getJson(`/api/calls/${encodeURIComponent(callId)}/transcript`);
+    if (requestId !== state.transcriptRequest) return;
+    box.replaceChildren();
+
+    if (!result.text) {
+      box.innerHTML =
+        '<div class="empty-state">No transcript text is available for this call.</div>';
+      return;
+    }
+
+    result.text.split("\n").forEach((line) => {
+      const match = line.match(/^(?:\[\d+(?:\.\d+)?s\]\s*)?(Patient|Receptionist):\s*(.*)$/);
+      if (!match) return;
+
+      const message = document.createElement("div");
+      message.className = `message ${match[1].toLowerCase()}`;
+      message.innerHTML = `<b>${escapeHtml(match[1])}</b>${escapeHtml(match[2])}`;
+      box.appendChild(message);
+    });
+  } catch (error) {
+    if (requestId !== state.transcriptRequest) return;
+    box.textContent = "Transcript could not be loaded. Refresh and try again.";
   }
-
-  result.text.split("\n").forEach((line) => {
-    const match = line.match(/^(Patient|Receptionist):\s*(.*)$/);
-    if (!match) return;
-
-    const message = document.createElement("div");
-    message.className = `message ${match[1].toLowerCase()}`;
-    message.innerHTML = `<b>${escapeHtml(match[1])}</b>${escapeHtml(match[2])}`;
-    box.appendChild(message);
-  });
 }
 
 async function loadReports() {

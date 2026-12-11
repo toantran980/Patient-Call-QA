@@ -19,7 +19,9 @@ async def place_call(settings) -> tuple[str, Path]:
     destination = assert_dialable("+18054398008")
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     call_id = f"{stamp}_{uuid.uuid4()}"
-    room_name = f"patient-call-{call_id}"
+    # Use one stable identifier for the room and artifact folder. The worker
+    # uses ctx.room.name when it writes the transcript and recordings.
+    room_name = call_id
     call_dir = Path("data/calls") / call_id
     call_dir.mkdir(parents=True, exist_ok=True)
     transcript = call_dir / "transcript.txt"

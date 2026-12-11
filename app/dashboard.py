@@ -37,7 +37,12 @@ def calls() -> list[dict]:
 
 @app.get("/api/calls/{call_id}/transcript")
 def transcript(call_id: str) -> dict:
-    if not (store.calls_dir / call_id).exists():
+    call_dir = store.calls_dir / call_id
+    try:
+        call_dir.resolve().relative_to(store.calls_dir.resolve())
+    except ValueError:
+        raise HTTPException(status_code=404, detail="Call not found")
+    if not call_dir.is_dir():
         raise HTTPException(status_code=404, detail="Call not found")
     return {"call_id": call_id, "text": store.transcript(call_id)}
 
@@ -56,7 +61,10 @@ def latest_report() -> dict:
 def report(filename: str) -> dict:
     if not filename.endswith(".json"):
         raise HTTPException(status_code=400, detail="JSON report filename required")
-    return store.report(filename)
+    payload = store.report(filename)
+    if not payload:
+        raise HTTPException(status_code=404, detail="Report not found")
+    return payload
 
 
 @app.get("/api/scenarios")

@@ -55,14 +55,14 @@ Scenarios should cover simple scheduling, rescheduling and cancellation, medicat
 
 ## Environment variables
 
-Only `CALLER_NUMBER` and LiveKit/provider credentials are needed for optional outbound calls. The existing-data dashboard requires no secrets.
+The existing-data dashboard requires no secrets. Placing calls requires all LiveKit, SIP trunk, and STT/LLM/TTS credentials listed below.
 
 | Variable                  | Purpose                                |
 | ------------------------- | -------------------------------------- |
 | `LIVEKIT_URL`           | LiveKit project WebSocket URL          |
 | `LIVEKIT_API_KEY`       | LiveKit server API key                 |
 | `LIVEKIT_API_SECRET`    | LiveKit server API secret              |
-| `SIP_OUTBOUND_TRUNK_ID` | Optional LiveKit outbound trunk ID     |
+| `SIP_OUTBOUND_TRUNK_ID` | LiveKit outbound SIP trunk ID (required for calls) |
 | `CALLER_NUMBER`         | One caller number in E.164 format      |
 | `DEEPGRAM_API_KEY`      | Deepgram STT key                       |
 | `CARTESIA_API_KEY`      | Cartesia TTS key                       |
@@ -70,7 +70,7 @@ Only `CALLER_NUMBER` and LiveKit/provider credentials are needed for optional ou
 | `OPENAI_MODEL`          | Configured OpenAI chat model         |
 | `MAX_CALL_SECONDS`      | Maximum call duration, default `180` |
 
-Copy [.env.example](.env.example) to `.env` only when configuring outbound calls. Never commit `.env` or provider credentials.
+Copy [.env.example](.env.example) to `.env` only when configuring outbound calls. A Twilio account is not inherently required; the trunk can use any supported SIP provider or LiveKit telephony. Never commit `.env` or provider credentials.
 
 ## Existing call data
 
